@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// Solo las dos cuentas autorizadas pueden leer y escribir los datos de Kora.
+// Cambia los dos emails por los vuestros (los mismos que crees en Authentication).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autorizado() {
+      return request.auth != null
+        && request.auth.token.email in ['PERSONA1@gmail.com', 'PERSONA2@gmail.com'];
+    }
+
+    match /{document=**} {
+      allow read, write: if autorizado();
+    }
+  }
+}
