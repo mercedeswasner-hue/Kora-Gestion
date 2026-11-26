@@ -939,8 +939,10 @@ function invoiceView(f) {
     <div class="stack" style="margin-top:14px">
       ${canShare ? `<button class="btn" data-act="pdfShare" data-id="${esc(f.id)}">Compartir PDF (WhatsApp, email…)</button>` : ''}
       <button class="btn ${canShare ? 'ghost' : ''}" data-act="pdfDown" data-id="${esc(f.id)}">Descargar PDF</button>
-      ${f.anulada ? '' : `<div class="facts" style="margin-top:0"><button class="btn ghost" data-act="editFactura" data-id="${esc(f.id)}">Editar</button>
-        <button class="btn ghost" style="color:var(--red)" data-act="anularFactura" data-id="${esc(f.id)}">Anular</button></div>`}
+      <div class="facts" style="margin-top:0"><button class="btn ghost" data-act="editFactura" data-id="${esc(f.id)}">Editar</button>
+        ${f.anulada ? `<button class="btn ghost" style="color:var(--green)" data-act="reactivarFactura" data-id="${esc(f.id)}">Reactivar</button>`
+          : `<button class="btn ghost" style="color:var(--red)" data-act="anularFactura" data-id="${esc(f.id)}">Anular</button>`}</div>
+      ${f.anulada ? '' : '<p class="caption" style="text-align:center">Para corregir datos usa Editar: no hace falta anular.</p>'}
     </div>`);
 }
 
@@ -1114,6 +1116,12 @@ const H = {
     const f = DB.facturas.find(x => x.id === id);
     if (!await confirmDlg(`¿Anular la factura nº ${f.numero}? Seguirá en la lista marcada como anulada y su número no se reutiliza.`, 'Anular')) return;
     closeSheet(); save(backend.update('facturas', f.id, {...f, anulada: true}), 'Factura anulada'); render();
+  },
+  reactivarFactura: async (el, id) => {
+    const f = DB.facturas.find(x => x.id === id);
+    if (!await confirmDlg(`¿Reactivar la factura nº ${f.numero}? Volverá a contar como válida.`, 'Reactivar', false)) return;
+    const {anulada, ...rest} = f;
+    closeSheet(); save(backend.update('facturas', f.id, {...rest, anulada: false}), 'Factura nº ' + f.numero + ' reactivada'); render();
   },
   pdfShare: (el, id) => deliverPDF(DB.facturas.find(f => f.id === id) || S.lastInvoice, true),
   pdfDown: (el, id) => deliverPDF(DB.facturas.find(f => f.id === id) || S.lastInvoice, false),

@@ -1,6 +1,6 @@
 // Service worker: permite abrir la app sin conexión.
 // Al publicar una versión nueva, cambia CACHE (p. ej. 'kora-v2') para que los móviles la actualicen.
-const CACHE = 'kora-v2';
+const CACHE = 'kora-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './firebase-config.js',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
